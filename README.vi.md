@@ -51,6 +51,8 @@ Claude sẽ báo kết quả bằng bảng số (độ lệch từng section, s�
 
 ## Ảnh design cần chuẩn bị
 
+- **Có file XD / Figma thì ưu tiên file** (.xd gửi nguyên file; Figma gửi URL + node, MCP không tải được ảnh thì gửi thêm .fig) — không cần export ảnh.
+
 - Ảnh full-page PNG export từ XD/Figma, **@1x hoặc @2x** (script tự nhận).
 - Đủ PC và SP; nếu có bản sửa (調整依頼書) thì gửi **bản mới nhất**.
 - Có hover, animation, slider thì gửi kèm ảnh hoặc ghi chú chỉ dẫn.
@@ -59,7 +61,8 @@ Claude sẽ báo kết quả bằng bảng số (độ lệch từng section, s�
 
 | File | Vai trò |
 |---|---|
-| `SKILL.md` | Quy trình Claude làm theo (8 bước) |
+| `SKILL.md` | Quy trình Claude làm theo (8 bước, 5 giai đoạn: 解析 → 不明点 → 画像書き出し → code từng section + bảng đối chiếu → báo cáo; dừng sau mỗi giai đoạn) |
+| `references/r4-template.md` | Quy ước RITA WORKS r4-template (nơi viết CSS, ghi đè component chung, đặt tên, khoảng cách, ảnh, font, comment, animation, định dạng báo cáo) |
 | `references/measurement-rules.md` | Công thức suy font-size / line-height / khoảng cách từ pixel |
 | `references/lessons.md` | **Bộ quy tắc rút từ lỗi thực tế**, có ID `L-xxx-nn`, bổ sung dần |
 | `scripts/measure.py`, `sections.py`, `colors.py`, `radius.py`, `slice.py`, `crop_assets.py` | Đo design, cắt ảnh |
@@ -68,6 +71,11 @@ Claude sẽ báo kết quả bằng bảng số (độ lệch từng section, s�
 | `scripts/audit.py` | Kiểm tra HTML, responsive (tràn ngang), link/ảnh hỏng, font, lỗi JS |
 | `scripts/metrics.py` | Ghi thời gian, số vòng sửa, số lần bị yêu cầu sửa (dữ liệu lưu ở máy mỗi người) |
 | `scripts/xdpos.py`, `inkcmp.py` | So vị trí dọc khung + chữ XD/Figma ↔ DOM (Δloc) / so dòng mực top→top ảnh design ↔ render (px margin cần sửa) |
+| `scripts/xdspec.py`, `xdrender.py` | spec.json từ file XD (giải symbol, đổi tên artboard trùng) / render artboard ra PNG (không cần XD app) |
+| `scripts/figspec.py`, `figassets.py` | spec chính xác từ Figma (qua use_figma) / lấy ảnh từ file .fig khi MCP tải lỗi |
+| `scripts/fonts.py` | Liệt kê font, kiểm tra Google Fonts, font base, sinh <link> / $base-font / $f-xxx, so với project |
+| `scripts/sassbuild.py` | Compile SCSS giống Live Sass Compile (`--match` tìm cấu hình tái tạo đúng CSS hiện có) |
+| `scripts/xdcmp.py`, `textpos.py` | So style chữ + bảng đối chiếu từng section (`--table`) / so vị trí dọc chữ bằng baseline thật |
 | `scripts/refcheck.py` | Dò vị trí ảnh phụ (追従, thanh cố định, trạng thái) trong design chính, chỉ ra nội dung chỉ có ở ảnh phụ |
 | `scripts/rects.py`, `rowcmp.py` | So tọa độ từng khối / từng dòng chữ với design (khi header, KV dùng chung khác design) |
 | `CHANGELOG.md`, `scripts/changelog.py` | Lịch sử cập nhật skill: thay đổi gì, vì sao, so sánh trước/sau |

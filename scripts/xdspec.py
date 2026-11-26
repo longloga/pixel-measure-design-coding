@@ -14,8 +14,12 @@ spec.json:
 座標はアートボード基準（CSS px @1x）。
 注意: マスク付き group 内の shape → 実際のサイズは切り取られている可能性がある（高さを信用する前に画像と照合する）。
 一時ディレクトリに展開する。元ファイルは変更しない。
+シンボル（syncRef）は既定で展開する（_xd.py）。旧動作（シンボル内のテキスト・shape を読まない）は --raw。
+アートボード名が重複する場合は「名前_幅」に自動改名する（警告を表示）。
 """
 import argparse, json, os, sys, tempfile, zipfile
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import _xd
 from collections import Counter
 W = {'Thin': 100, 'ExtraLight': 200, 'Light': 300, 'Regular': 400, 'Medium': 500, 'SemiBold': 600,
      'Bold': 700, 'ExtraBold': 800, 'Black': 900}
@@ -36,23 +40,19 @@ def fill_of(f):
 
 def main():
     ap = argparse.ArgumentParser(); ap.add_argument('xd'); ap.add_argument('--out'); ap.add_argument('--list', action='store_true')
-    ap.add_argument('--summary', action='store_true'); a = ap.parse_args()
-    tmp = tempfile.mkdtemp(prefix='xdspec_'); zipfile.ZipFile(a.xd).extractall(tmp)
-    man = json.load(open(os.path.join(tmp, 'manifest')))
-    abs_ = {}
-    def mw(n):
-        for c in n.get('children', []) or []:
-            b = c.get('uxdesign#bounds')
-            if b and c.get('path', '').startswith('artboard-'):
-                abs_[c['path']] = dict(name=c.get('name'), x=b['x'], y=b['y'], w=b['width'], h=b['height'])
-            mw(c)
-    mw(man)
+    ap.add_argument('--summary', action='store_true')
+    ap.add_argument('--raw', action='store_true', help='シンボル（syncRef）を展開しない旧動作')
+    a = ap.parse_args()
+    tmp = _xd.extract(a.xd)
+    abs_ = _xd.artboards(tmp)
+    idx = None if a.raw else _xd.build_index(tmp)
     if a.list:
         for k, v in abs_.items(): print(f"{v['name']:30s} {v['w']}x{v['h']}  ({k})")
         return
     texts, shapes = [], []
     for path, ab in abs_.items():
         g = json.load(open(os.path.join(tmp, 'artwork', path, 'graphics', 'graphicContent.agc')))
+        if idx is not None: g = _xd.resolve(g, idx)
         ox, oy, name = ab['x'], ab['y'], ab['name']
         def walk(n, tx, ty, gop=1.0, gname=None):
             t = n.get('transform') or {}; x = tx + t.get('tx', 0); y = ty + t.get('ty', 0)

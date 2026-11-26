@@ -9,8 +9,11 @@ description: >-
   số lần bị yêu cầu sửa, lỗi sau giao). Dùng khi người dùng gửi screenshot design và yêu cầu "code lại",
   "code giống design", "coding LP từ ảnh", "trùng khớp thiết kế", "pixel perfect"; khi cần "kiểm tra trang
   đã code", "check lỗi HTML/responsive/link", "so với design còn lệch chỗ nào"; hoặc khi người dùng yêu cầu
-  sửa lỗi trên trang đã code bằng skill này. Áp dụng mọi dự án (s3/r4-template mirahos, nuweb, WordPress,
-  HTML tĩnh) — skill lo đo và kiểm chứng, kết hợp với quy ước coding của project.
+  sửa lỗi trên trang đã code bằng skill này. Có file nguồn: đọc thẳng .xd (xdspec/xdrender, tự giải symbol) hoặc
+  Figma (MCP + figspec, .fig → figassets) thay vì đo ảnh; làm theo 5 giai đoạn có điểm dừng (解析 → 不明点 → 画像書き出し →
+  section 単位の実装＋対照表 → 差分報告), kèm quy trình font (fonts.py) và compile SCSS khớp Live Sass (sassbuild.py).
+  Áp dụng mọi dự án (s3/r4-template mirahos, nuweb — quy ước ở references/r4-template.md; WordPress, HTML tĩnh) —
+  skill lo đo và kiểm chứng, kết hợp với quy ước coding của project.
 ---
 
 # Pixel-measure design coding
@@ -28,6 +31,14 @@ File tạm (crop, shots, json) để trong scratchpad, không để trong projec
 
 | Script | Việc |
 |---|---|
+| `xdspec.py` | **.xd → spec.json**: mọi chữ (size/weight/ls em/lh/màu) + shape (nền/viền/bo góc/gradient/shadow/opacity), tự giải symbol (syncRef), đổi tên artboard trùng; `--list`, `--summary` |
+| `xdrender.py` | **.xd → PNG** từng artboard (không cần XD app/export), `--slice`, `--scale 2`; icon font hiện ● + cảnh báo |
+| `figspec.py` | Figma (Plugin API qua `use_figma`) → spec.json cùng định dạng xdspec (ls/lh đúng đơn vị) |
+| `figassets.py` | ảnh thật từ file **.fig** (ZIP `images/`) khi Figma MCP tải lỗi: đuôi đúng, bảng kích thước, contact sheet để xem |
+| `fonts.py` | liệt kê font của design (weight, số ký tự, nơi dùng, có trên Google Fonts?), font base, `<link>`, `$base-font`, `$f-xxx`, so với project |
+| `sassbuild.py` | compile SCSS **giống Live Sass Compile** (sass + autoprefixer): `--match` tìm cấu hình tái tạo đúng CSS hiện có, `--install` |
+| `xdcmp.py` | so **style chữ** spec ↔ DOM (size/weight/ls/lh/màu); `--y0/--y1 --table` = **bảng đối chiếu theo section** để nộp |
+| `textpos.py` | **vị trí dọc chữ** spec ↔ DOM bằng baseline thật (không sai số theo font): dy, `Δloc` — kiểm chéo xdpos |
 | `slice.py` | cắt ảnh design dài thành đoạn để đọc |
 | `sections.py` | ranh giới section + màu nền 2 mép |
 | `measure.py` | dòng mực/khối trong 1 vùng → font-size, line-height, khoảng cách |
@@ -45,8 +56,25 @@ File tạm (crop, shots, json) để trong scratchpad, không để trong projec
 | `metrics.py` | **ghi hiệu suất**: start/iter/fix/end/review/report |
 | `changelog.py` | chỉ dùng khi **sửa chính skill**: `draft` (khung changelog từ git diff), `check`, `install-hook` |
 
-Tài liệu: `references/measurement-rules.md` (công thức suy số đo) và `references/lessons.md` (bộ quy tắc
-từ lỗi thực tế, có ID `L-xxx-nn` — dùng để ghi metrics và để self-review).
+Tài liệu: `references/measurement-rules.md` (công thức suy số đo), `references/lessons.md` (bộ quy tắc
+từ lỗi thực tế, có ID `L-xxx-nn` — dùng để ghi metrics và để self-review) và `references/r4-template.md`
+(quy ước RITA WORKS r4-template: nơi viết CSS, ghi đè component chung, đặt tên, khoảng cách, ảnh, font, comment,
+animation, định dạng báo cáo — đọc ở giai đoạn ① khi project là r4-template).
+
+## 5 giai đoạn & điểm dừng (mặc định)
+
+Mỗi giai đoạn xong thì **dừng, báo kết quả và chờ người dùng** trước khi sang giai đoạn sau. Chỉ chạy liền mạch khi người dùng
+nói rõ ("làm luôn đến hết", "không cần hỏi") — khi đó các câu hỏi ở ② chuyển thành mục "tự quyết" trong báo cáo.
+
+| Giai đoạn | Làm gì | Không làm |
+|---|---|---|
+| **① 解析** (bước 0, 0b, 1) | Điều tra project + profile; liệt kê MỌI artboard/frame; spec từ file nguồn; font (`fonts.py`); bảng part → component có sẵn / mới (class, HTML, SCSS, JS, modifier, ràng buộc khi dùng lại); trích toàn bộ text (heading, lead, body, nút, nav, chú thích, label, ký hiệu) kèm xuống dòng **cố ý** (Enter trong design) vs tự xuống theo độ rộng khung (không đặt `<br>`), khác biệt PC/SP | Chưa viết HTML/SCSS/JS |
+| **② 不明点** | Liệt kê mọi điểm chưa rõ / xung đột (giá trị design ≠ component, có nên ghi đè class chung, part chung hay riêng, font không có trên Google Fonts, link/hành vi, animation, mâu thuẫn trong design) | Không tự quyết điều đọc từ file được — điều đọc được từ spec/render thì tự đọc, chỉ hỏi nội dung/hành vi/phán đoán thiết kế |
+| **③ 画像書き出し** | Bảng ảnh cần xuất: tên file, nơi đặt, định dạng (jpg/png/svg/webp), @2x, nguồn (resource XD / Figma / .fig) — **chờ duyệt** rồi mới xuất, xem nội dung từng ảnh | Không ghi đè file đã có (L-FLOW-10) |
+| **④ 実装** | Theo **từng section**: lấy spec section → HTML → SCSS → compile → render → đo (`xdcmp --table`, `textpos`/`xdpos`, `inkcmp`) → sửa → xong mới sang section sau. Mỗi section nộp **bảng đối chiếu** (mục / design / CSS / ○✗). PC trước; SP khi người dùng xác nhận PC | Không làm cả trang 1 lần; không tự đánh giá "giống design" |
+| **⑤ 差分確認・提出** | Chạy lại toàn trang (bước 6), `audit`, báo cáo theo bước 8 | |
+
+Giai đoạn ① với Figma: theo "Figma MCP" ở bước 0b (get_metadata → từng section).
 
 ## Quy trình
 
@@ -64,7 +92,12 @@ python3 $P/metrics.py start --page index --source png --note "top PC+SP"   # ch�
 - Phạm vi: header/KV/footer/khối dùng chung khác design → hỏi hoặc ghi lại, không chỉnh pixel phần đó.
 
 Đọc `references/lessons.md` (ít nhất các mục [!!]) và memory của project (quy ước riêng: thư mục ảnh,
-font, thứ tự trang...).
+font, thứ tự trang...). Project là r4-template (`data/themes/*/sass/import.scss`, `regulation.html`) → đọc
+`references/r4-template.md` và đọc HẾT các SCSS chung (`_common`, `_button`, `_list`, `_table`, `_layout`, `_variable`,
+`_settings`) để biết class nào đã có trước khi đặt tên mới; xác định trạng thái: regulation / top / header-footer đã code chưa.
+
+**Compile:** `python3 $P/sassbuild.py <import.scss> <import.css> --match` ngay từ đầu — phải ra "一致" (tái tạo đúng CSS hiện
+có) thì mới được `--install` (L-SHOT-09). Không khớp → hỏi người dùng cách compile, không ghi đè CSS.
 
 **JS có sẵn (L-JS-04 [!!]):** liệt kê `js/common.js`, `js/module/*.js`, `js/plugin/*` và xem `parts.html`/regulation
 gọi chúng thế nào (markup, option, class trạng thái). Mọi tương tác trong design (tab, accordion, slider, modal,
@@ -80,10 +113,14 @@ flex", "bỏ qua section X") tuân thủ tuyệt đối.
 
 ### 0b. Có file nguồn (.xd / Figma)? → lấy spec từ file, KHÔNG đo từ ảnh (L-MEAS-11 [!!])
 
-Hỏi ngay từ đầu: có file XD/Figma không. Có `.xd` → `python3 $P/xdspec.py design.xd --list` (liệt kê MỌI artboard —
+Hỏi ngay từ đầu: có file XD/Figma không. Có `.xd` mà không có ảnh export → `python3 $P/xdrender.py design.xd --out $S/renders --slice 1100`
+(PNG mỗi artboard để xem bố cục + làm ảnh design cho pixeldiff/inkcmp; số liệu vẫn lấy từ spec). Ô trống trong ảnh render có thể là
+icon bị thiếu, chữ ● là icon font (Font Awesome) → code bằng icon font. `python3 $P/xdspec.py design.xd --list` (liệt kê MỌI artboard —
 kể cả trạng thái phụ như 「フッター｜開いた時」, ホバー, モーダル) rồi `--out spec.json --summary`: font-size / weight /
 letter-spacing (charSpacing/1000 em) / line-height / màu chữ theo từng đoạn, nền / viền / bo góc / gradient (hướng) /
-blend / blur / shadow của shape. Viết CSS từ các số này; ảnh chỉ dùng để xem bố cục và so sánh render.
+blend / blur / shadow của shape. Viết CSS từ các số này; ảnh chỉ dùng để xem bố cục và so sánh render. Text trong spec là nguyên văn (kể cả text ghi đè trong
+symbol) — gõ lại đúng, không chép từ ảnh. Font: `python3 $P/fonts.py spec.json --project . --theme data/themes/<案件>` rồi làm theo
+mục Font của profile (r4: `references/r4-template.md` §9).
 Sau khi code: `python3 $P/xdcmp.py URL spec.json --ab <artboard> --vp 1280x740` (ghép đoạn chữ ↔ DOM theo chữ + vị trí,
 báo size/weight/ls/lh/màu lệch). Đặt chiều cao viewport sao cho KV cao bằng design để toạ độ khớp.
 xdcmp **không kiểm vị trí** → chạy tiếp `python3 $P/xdpos.py URL spec.json --ab <artboard> --vp 1280x740`
@@ -91,6 +128,13 @@ xdcmp **không kiểm vị trí** → chạy tiếp `python3 $P/xdpos.py URL spe
 Shape trong group có mask: chiều cao trong spec có thể lớn hơn phần hiển thị — đối chiếu ảnh trước khi dùng.
 Trang trí mờ (blob, vòng tròn, lớp phủ): đọc mục "Trang trí bán trong suốt" — opacity đã gồm opacity của group cha;
 1 group = 1 phần tử có nhiều lớp nền + `opacity`, và kiểm lớp chồng lấn giữa các section bằng màu pixel (L-CSS-17).
+
+**Figma MCP — thứ tự lấy dữ liệu:** chỉ phân tích node người dùng chỉ định. (1) `get_metadata` node đó → danh sách section con
+(ID, tên, kích thước); (2) từ đó luôn làm theo **từng section**, không gọi `get_design_context` cho cả trang; (3) mỗi section:
+`get_design_context` + `get_variable_defs` + `get_screenshot`; (4) code React/Tailwind trả về chỉ để tham khảo cấu trúc/số, không
+chép class/cấu trúc — viết lại theo quy ước project; (5) phần tử absolute trong Figma: dựng lại bằng flex/grid nếu giữ được hình
+thức. Ảnh: `download_assets` lỗi mạng → xin file `.fig`, `python3 $P/figassets.py design.fig --out $S/figimg --min 200` (tên file =
+imageHash = imageRef), xem contact sheet trước khi dùng. Không lấy được giá trị bằng MCP mới dùng Dev Mode / đo pixel.
 
 **Có link Figma (L-MEAS-14 [!!]):** KHÔNG lấy letter-spacing / line-height từ code của `get_design_context`
 (`tracking-[0.96px]` là px đã nhân font-size — mất đơn vị %, làm tròn sai, sai khi SP đổi font-size). Lấy spec bằng
@@ -158,7 +202,8 @@ của chữ, không phải ảnh (L-MEAS-08). Hình trang trí (dải, sóng, �
 Thứ tự: HTML toàn trang → SCSS PC → SCSS SP trong cùng selector (`@media (max-width: $screen-tb)`). Khi
 làm SP **không sửa code PC** và chú ý specificity (L-RESP-02); ẩn/hiện dùng `.pc/.sp` sẵn có (L-RESP-03).
 Dùng giá trị đã đo, không làm tròn "cho đẹp" trừ khi lệch ≤ 2px. Không ép bằng `position:absolute`
-(L-CSS-04). Chỗ số đo chỉ ra mối quan hệ (ảnh thẳng hàng tiêu đề) thì comment ngắn lý do.
+(L-CSS-04). Chỗ số đo chỉ ra mối quan hệ (ảnh thẳng hàng tiêu đề) thì comment ngắn lý do — trừ khi project cấm comment giải
+thích (r4-template §10: không comment, ghi lý do vào báo cáo).
 Bẫy CSS hay gặp: xem lessons nhóm L-CSS (line-height của `p` bị base đè, letter-spacing không kế thừa,
 header height ≠ design, absolute đè phần tử tĩnh, shadow drawer lọt mép, palt của core, `rem()` ở SP,
 tab đổi chiều cao gây giật). HTML: `<a>` chỉ chứa phrasing content — card link dùng `.hover-all`/stretched
@@ -186,6 +231,8 @@ python3 $P/shot.py file:///abs/path/index.html --out $S/shots --vp pc=1440 --vp 
 python3 $P/pixeldiff.py design_pc.png $S/shots/pc.png --out $S/d_pc.png --json $S/pd_pc.json
 python3 $P/pixeldiff.py design_sp.png $S/shots/sp.png --band 150 --out $S/d_sp.png --json $S/pd_sp.json
 python3 $P/xdpos.py URL spec.json --ab <artboard_PC> --vp 1280x<đáy KV>        # có XD/Figma: phải exit 0
+python3 $P/textpos.py URL spec.json --ab <artboard_PC> --xmax <mép phải cột chính> --y0 <đầu nội dung>   # kiểm chéo: exit 0 (|Δloc| ≤ 2)
+python3 $P/xdcmp.py URL spec.json --ab <artboard_PC> --y0 Y0 --y1 Y1 --md $S/table_<section>.md      # bảng đối chiếu từng section
 python3 $P/inkcmp.py design_pc.png $S/shots/pc.png --box Y0 Y1 X0 X1 --thr 150 # mỗi section, cột chữ chính
 python3 $P/audit.py index.html --json $S/audit.json --quiet-info   # có spec: thêm --base URL --spec spec.json --ab "PC=1280x740" --ab "SP=375x740"
 python3 $P/metrics.py iter --pixeldiff $S/pd_pc.json --pixeldiff $S/pd_sp.json --audit $S/audit.json
@@ -196,6 +243,11 @@ ghi tọa độ design của mọi khối chính vào `targets.json` (1 lần, b
 `rects.py URL targets.json` thay cho pixeldiff ở mỗi vòng — nhanh hơn (không chụp ảnh), căn theo khối mốc,
 `Δloc` chỉ thẳng chỗ gây lệch. Dùng `rowcmp.py` cho khối có Δh ≠ 0 để thấy dòng nào lệch / xuống dòng khác.
 Gom TẤT CẢ lỗi của 1 vòng rồi sửa 1 lần, không sửa từng chỗ rồi chụp lại.
+
+**xdpos vs textpos:** xdpos ước lượng tâm chữ theo metric font (±2px, đổi font → báo giả) và có thể ghép khung h3/h2 với
+khối bên cạnh (cặp +40/−40 liền nhau = ghép nhầm, không phải lỗi). textpos đo baseline thật nên dy là lệch thật — dùng nó để
+quyết định sửa; Δloc ≠ 0 ở dòng đầu đoạn văn ngay sau heading/khung ảnh mà các dòng sau về 0 → lệch chỉ của dòng đó (dùng
+`position:relative; top`), không phải margin (L-CSS-23).
 
 **Khoảng cách trong section (L-SHOT-11 [!!]):** pixeldiff dải 200px và `final_drift` nhỏ KHÔNG chứng minh margin đúng —
 lệch +5/-4 bù trừ nhau. Mỗi vòng: `xdpos.py` (có XD/Figma) liệt kê chỗ phát sinh lệch; với từng section chạy
@@ -230,7 +282,8 @@ tự khẳng định chủ quan — L-FLOW-01). Lỗi tự phát hiện và sử
 
 ### 8. Báo cáo + kết thúc run
 
-Liệt kê: file đã sửa/tạo (link), cách đáp ứng từng yêu cầu riêng, **bảng số** (pixeldiff PC/SP: max Δ,
+Project r4-template: theo định dạng §13 của `references/r4-template.md` (ディレクトリ構成 / テーマ名 / HTML構成 / SCSS構成 + bảng
+đối chiếu + component chung đã ghi đè & phạm vi ảnh hưởng + điểm tự quyết). Mọi dự án, liệt kê: file đã sửa/tạo (link), cách đáp ứng từng yêu cầu riêng, **bảng số** (pixeldiff PC/SP: max Δ,
 diff%, chiều cao; audit: E/W còn lại và lý do giữ), việc người dùng cần làm (thay ảnh placeholder, link
 `#`, action form, phần design không có mà mình tự quyết). Rồi:
 

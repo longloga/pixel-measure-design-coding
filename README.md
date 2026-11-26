@@ -51,6 +51,7 @@ Claude は結果を数値の表（セクションごとのズレ、audit のエ�
 
 ## デザイン画像の準備
 
+- **XD / Figma のファイルがあれば最優先**（.xd はそのまま、Figma は URL＋ノード、MCP で画像が取れない場合は .fig）。画像の書き出しは不要です。
 - XD/Figma から書き出したフルページ PNG（**@1x / @2x どちらでも可**、スクリプトが自動判定）。
 - PC・SP の両方。調整依頼書などで修正がある場合は**最新版**を渡してください。
 - hover・アニメーション・スライダーがある場合は、画像または指示メモを添付してください。
@@ -59,7 +60,8 @@ Claude は結果を数値の表（セクションごとのズレ、audit のエ�
 
 | ファイル | 役割 |
 |---|---|
-| `SKILL.md` | Claude が従う手順（8 ステップ） |
+| `SKILL.md` | Claude が従う手順（8 ステップ・5 フェーズ：解析 → 不明点 → 画像書き出し → section 単位の実装＋対照表 → 差分報告、各フェーズ後に停止） |
+| `references/r4-template.md` | RITA WORKS r4-template の実装ルール（CSS の書き場所、共通パーツの上書き方針、命名、余白、画像、フォント設定、コメント、アニメーション、報告形式） |
 | `references/measurement-rules.md` | ピクセルから font-size / line-height / 余白を算出する計算式 |
 | `references/lessons.md` | **実案件のミスから作ったルール集**（ID `L-xxx-nn`、随時追加） |
 | `scripts/measure.py`, `sections.py`, `colors.py`, `radius.py`, `slice.py`, `crop_assets.py` | デザインの計測・画像切り出し |
@@ -68,6 +70,11 @@ Claude は結果を数値の表（セクションごとのズレ、audit のエ�
 | `scripts/audit.py` | HTML・レスポンシブ（横スクロール）・リンク切れ／画像切れ・フォント・JS エラーのチェック |
 | `scripts/metrics.py` | 作業時間・修正ループ回数・修正依頼回数の記録（データは各自の PC にのみ保存） |
 | `scripts/xdpos.py`, `inkcmp.py` | XD/Figma の枠・文字位置と DOM の縦位置比較（Δloc）／デザイン画像と描画のインク行 top→top 比較（マージン誤差を px で表示） |
+| `scripts/xdspec.py`, `xdrender.py` | XD ファイルから spec.json（シンボル展開・重複アートボード名の自動改名）／アートボードを PNG に描画（XD・書き出し不要） |
+| `scripts/figspec.py`, `figassets.py` | Figma の正確な spec（use_figma 経由）／.fig ファイルから画像アセットを取り出し（MCP のダウンロード失敗時） |
+| `scripts/fonts.py` | 使用フォント一覧・Google Fonts の有無・ベースフォント候補・<link>／$base-font／$f-xxx の生成、プロジェクトとの差分 |
+| `scripts/sassbuild.py` | Live Sass Compile と同じ結果の SCSS コンパイル（--match で既存 CSS を再現できる設定を検出） |
+| `scripts/xdcmp.py`, `textpos.py` | 文字スタイルの比較と section ごとの対照表（--table）／文字の縦位置をベースライン実測で比較 |
 | `scripts/refcheck.py` | 補助画像（追従・固定バー・状態違い）をメインデザイン内で位置合わせし、補助画像にしかない内容を検出 |
 | `scripts/rects.py`, `rowcmp.py` | ブロックごとの座標・テキスト行ごとのデザイン比較（共通ヘッダー・KV がデザインと異なる場合） |
 | `CHANGELOG.md`, `scripts/changelog.py` | スキルの更新履歴：変更内容・理由・更新前後の比較（本文はベトナム語） |

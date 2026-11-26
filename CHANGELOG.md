@@ -19,6 +19,64 @@ option / quy trình, PATCH khi sửa lỗi hoặc chỉnh chữ.
 
 ---
 
+## [1.10.0] — 2026-11-26 — Đọc thẳng XD/Figma đầy đủ hơn, quy trình 5 giai đoạn, profile r4-template, font & compile
+
+### Thay đổi
+- `scripts/_xd.py` (mới): đọc .xd dùng chung — giải symbol (syncRef: transform/style của master, nội dung ghi đè của instance),
+  nối `rangedStyles` tới hết `rawText`, tự đổi tên artboard trùng thành `tên_rộng` (có cảnh báo).
+- `scripts/xdspec.py`: dùng `_xd.py` → mặc định đọc cả chữ/shape trong symbol, text không còn bị cắt; `--raw` = hành vi cũ.
+- `scripts/xdrender.py` (mới): render artboard .xd → SVG → PNG (Playwright), `--slice`, `--scale`, `--ab`, `--no-clip`; clip của
+  mask group đặt transform lên chính shape (không dùng `<g>` trong `<clipPath>`), chữ căn giữa/phải theo khung, ký tự icon font
+  (U+E000–F8FF) vẽ ● và báo số lượng.
+- `scripts/textpos.py` (mới): so vị trí dọc chữ spec ↔ DOM bằng baseline đo thật (offset Range→baseline lấy từ khối tạm cùng font,
+  không chèn phần tử nên đúng cả trong flex/grid); dy, Δloc, exit 1 khi |Δloc| > `--tol`.
+- `scripts/xdcmp.py`: `--y0/--y1` (giới hạn section), `--table` / `--md` (bảng đối chiếu 要素/項目/デザイン/CSS/判定, gồm cả mục khớp).
+- `scripts/fonts.py` (mới): bảng font (weight, số ký tự, nơi dùng), kiểm tra Google Fonts, font base, sinh `<link>` / `$base-font` /
+  `$f-xxx`, so với HTML / `_variable.scss` / `_settings.scss` của project (`--project --theme`).
+- `scripts/figassets.py` (mới): lấy ảnh từ `.fig` (ZIP `images/`), đặt đuôi theo chữ ký file, `index.tsv`, contact sheet, `--hash` (imageRef).
+- `scripts/sassbuild.py` (mới): compile như Live Sass Compile (sass + autoprefixer, node_modules ở `~/.cache/pixel-measure-sass`),
+  `--match` thử style/browserslist (settings VS Code + danh sách thường gặp) tới khi tái tạo đúng CSS hiện có, `--install`.
+- `SKILL.md`: mục "5 giai đoạn & điểm dừng" (解析 → 不明点 → 画像書き出し → code từng section + bảng đối chiếu → 差分報告; chỉ chạy liền
+  khi người dùng yêu cầu), thứ tự Figma MCP (get_metadata → từng section → design_context/variable_defs/screenshot, code React chỉ
+  tham khảo, .fig khi tải ảnh lỗi), bước compile `sassbuild --match`, font `fonts.py`, `textpos` + bảng đối chiếu ở bước 6,
+  cách đọc báo giả của xdpos, định dạng báo cáo r4; bảng script thêm xdspec/xdrender/figspec/figassets/fonts/sassbuild/xdcmp/textpos.
+- `references/r4-template.md` (mới): quy ước r4-template gộp từ bộ prompt nội bộ — thứ tự ưu tiên khi xung đột, nơi viết CSS (không file
+  SCSS theo trang / class bọc trang), ghi đè component chung thay vì đánh số mới, theo loại trang (regulation/top/con), header-footer
+  dùng chung, đặt tên, khoảng cách (utility mb/owl), responsive (breakpoint từ `_settings.scss`, PC trước, XS chỉ khi cần), ảnh
+  (duyệt danh sách trước khi xuất, @2x), font 6 bước, không comment giải thích, animation + `prefers-reduced-motion`, định dạng báo cáo.
+- `references/lessons.md`: thêm L-FLOW-11, L-MEAS-16, L-MEAS-17, L-CSS-23, L-CSS-24; L-SHOT-09 lên [!] + tự động bằng `sassbuild.py`;
+  L-MEAS-15 thêm cách nhận báo giả + `textpos.py`; L-FLOW-04 thêm quy ước file CSS của r4.
+- README (JA/VI): bảng file thêm script/tài liệu mới, ưu tiên gửi file XD/Figma thay vì ảnh export.
+
+### Lý do
+- Code 16 trang con từ 1 file .xd (17 artboard, chỉ PC, không có ảnh export): phải tự viết renderer + vá xdspec trong scratchpad
+  (mất khi dọn), xdspec cũ bỏ sót nội dung symbol và cắt cụt text → agent chép text cụt (L-MEAS-16).
+- Ảnh render ad-hoc mất icon trong mask group và cắt chữ căn giữa → agent tưởng design thiếu icon (L-MEAS-17).
+- Cách ước lượng vị trí chữ cũ lệch +1…2px theo font và −32px với heading flex → sửa margin quá tay, phải sửa lại (L-CSS-23).
+- Compile bằng danh sách autoprefix trong settings VS Code KHÔNG tái tạo được CSS hiện có (thiếu ~630 tiền tố); phải thử tay (L-SHOT-09).
+- Song song nhiều agent: modifier toàn cục bị định nghĩa ở 2 file, bề rộng cột chung sai mỗi agent tự bù (L-FLOW-11, L-CSS-24).
+- So sánh với bộ prompt coding nội bộ: prompt có quy ước r4 + giai đoạn có điểm dừng + quy trình font + bảng đối chiếu nhưng phần
+  kiểm chứng làm bằng mắt; skill có đo tự động nhưng thiếu quy ước/giai đoạn/font → gộp (L-FLOW-01).
+
+### So sánh trước / sau
+| Hạng mục | Trước | Sau |
+|---|---|---|
+| xdspec — file 17 artboard (dùng symbol nhiều) | 1049 chữ, 1917 shape; 171 node chữ bị cắt (mất 3560 ký tự) | 1629 chữ (+55%), 3234 shape; 0 bị cắt |
+| xdspec — 2 file XD khác (kiểm hồi quy) | 710 / 1485 chữ | 967 / 1758 chữ; không lỗi; `--raw` ra đúng số cũ |
+| Có ảnh design khi chỉ có .xd | không có (tự viết renderer ~40 phút mỗi lần, mất khi dọn scratchpad) | `xdrender.py` 2 artboard ~5 giây; icon mask group hiện đủ; báo 9 / 15 ký tự icon font |
+| Vị trí dọc chữ (trang con 6.666px) | cách cũ: heading lệch giả −32px, chữ +1…2px theo font | `textpos.py`: dy −3…+2, 0 dòng |Δloc|>2 (trang đã sửa); trang 3.238px: −1…+1 |
+| Bảng đối chiếu theo section | viết tay / tự đánh giá | `xdcmp --y0 --y1 --table` (vd 6 chữ × 5 thuộc tính, 0 ✗) |
+| Compile SCSS khớp CSS cũ | thử tay ~4 lần (~10 phút); cấu hình VS Code sai 369 rule | `sassbuild.py --match` ~10 giây, khớp từng byte, lưu cấu hình ngoài project |
+| Font | liệt kê tay | `fonts.py`: 3 font, phát hiện 1 font không có trên Google Fonts, sinh `<link>`/biến, chỉ ra 1 HTML thiếu link |
+| Ảnh từ .fig | không có | `figassets.py`: 115 ảnh + 6 contact sheet |
+| Thời gian / số lần bị yêu cầu sửa | chưa đo (metrics các run sau) | chưa đo |
+
+### Tương thích
+- Mọi lệnh cũ chạy như trước. `xdspec.py` đổi mặc định (đọc thêm symbol, đổi tên artboard trùng) → spec có NHIỀU mục hơn; cần
+  hành vi cũ thì `--raw`. Tên artboard trùng giờ có hậu tố `_<rộng>` → `--ab` của xdcmp/xdpos/audit dùng tên mới (xem `--list`).
+- `xdcmp.py` không thêm option thì output y như cũ.
+- Script mới cần Playwright + Chrome (xdrender, textpos) và npm/node (sassbuild, chỉ lần đầu cần mạng).
+
 ## [1.9.1] — 2026-11-13 — Comment / docstring trong script chuyển sang tiếng Nhật
 
 ### Thay đổi
