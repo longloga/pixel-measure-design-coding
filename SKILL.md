@@ -10,7 +10,7 @@ description: >-
   "code giống design", "coding LP từ ảnh", "trùng khớp thiết kế", "pixel perfect"; khi cần "kiểm tra trang
   đã code", "check lỗi HTML/responsive/link", "so với design còn lệch chỗ nào"; hoặc khi người dùng yêu cầu
   sửa lỗi trên trang đã code bằng skill này. Có file nguồn: đọc thẳng .xd (xdspec/xdrender, tự giải symbol) hoặc
-  Figma (MCP + figspec, .fig → figassets) thay vì đo ảnh; làm theo 5 giai đoạn có điểm dừng (解析 → 不明点 → 画像書き出し →
+  Figma (MCP + figspec, .fig → figassets) thay vì đo ảnh; làm theo 5 giai đoạn, mặc định chạy một mạch (解析 → 不明点 → 画像書き出し →
   section 単位の実装＋対照表 → 差分報告), kèm quy trình font (fonts.py) và compile SCSS khớp Live Sass (sassbuild.py).
   Áp dụng mọi dự án (s3/r4-template mirahos, nuweb — quy ước ở references/r4-template.md; WordPress, HTML tĩnh) —
   skill lo đo và kiểm chứng, kết hợp với quy ước coding của project.
@@ -61,17 +61,21 @@ từ lỗi thực tế, có ID `L-xxx-nn` — dùng để ghi metrics và để 
 (quy ước RITA WORKS r4-template: nơi viết CSS, ghi đè component chung, đặt tên, khoảng cách, ảnh, font, comment,
 animation, định dạng báo cáo — đọc ở giai đoạn ① khi project là r4-template).
 
-## 5 giai đoạn & điểm dừng (mặc định)
+## 5 giai đoạn — mặc định chạy một mạch
 
-Mỗi giai đoạn xong thì **dừng, báo kết quả và chờ người dùng** trước khi sang giai đoạn sau. Chỉ chạy liền mạch khi người dùng
-nói rõ ("làm luôn đến hết", "không cần hỏi") — khi đó các câu hỏi ở ② chuyển thành mục "tự quyết" trong báo cáo.
+Làm lần lượt 5 giai đoạn **không dừng chờ** (trang lớn / nhiều trang mà dừng mỗi giai đoạn thì mất nhiều thời gian). Mỗi giai
+đoạn xong chỉ báo tiến độ 1–2 dòng (L-FLOW-07). Câu hỏi ở ② không chặn công việc: chọn phương án hợp lý nhất, ghi vào mục
+**"tự quyết / cần xác nhận"** của báo cáo cuối (kèm phương án khác và cách đổi).
+**Chỉ dừng hỏi trước khi làm việc khó đảo ngược hoặc ảnh hưởng ngoài trang đang làm:** ghi đè component/class chung dùng ở trang
+khác (box/button/table…, `.contact-box01`…), sửa header/footer/layout chung, ghi đè hoặc xoá file người dùng đã có, push/deploy.
+Người dùng muốn duyệt từng giai đoạn ("dừng sau mỗi giai đoạn", "hỏi trước khi code") → làm theo cách đó cho yêu cầu đó.
 
 | Giai đoạn | Làm gì | Không làm |
 |---|---|---|
 | **① 解析** (bước 0, 0b, 1) | Điều tra project + profile; liệt kê MỌI artboard/frame; spec từ file nguồn; font (`fonts.py`); bảng part → component có sẵn / mới (class, HTML, SCSS, JS, modifier, ràng buộc khi dùng lại); trích toàn bộ text (heading, lead, body, nút, nav, chú thích, label, ký hiệu) kèm xuống dòng **cố ý** (Enter trong design) vs tự xuống theo độ rộng khung (không đặt `<br>`), khác biệt PC/SP | Chưa viết HTML/SCSS/JS |
 | **② 不明点** | Liệt kê mọi điểm chưa rõ / xung đột (giá trị design ≠ component, có nên ghi đè class chung, part chung hay riêng, font không có trên Google Fonts, link/hành vi, animation, mâu thuẫn trong design) | Không tự quyết điều đọc từ file được — điều đọc được từ spec/render thì tự đọc, chỉ hỏi nội dung/hành vi/phán đoán thiết kế |
-| **③ 画像書き出し** | Bảng ảnh cần xuất: tên file, nơi đặt, định dạng (jpg/png/svg/webp), @2x, nguồn (resource XD / Figma / .fig) — **chờ duyệt** rồi mới xuất, xem nội dung từng ảnh | Không ghi đè file đã có (L-FLOW-10) |
-| **④ 実装** | Theo **từng section**: lấy spec section → HTML → SCSS → compile → render → đo (`xdcmp --table`, `textpos`/`xdpos`, `inkcmp`) → sửa → xong mới sang section sau. Mỗi section nộp **bảng đối chiếu** (mục / design / CSS / ○✗). PC trước; SP khi người dùng xác nhận PC | Không làm cả trang 1 lần; không tự đánh giá "giống design" |
+| **③ 画像書き出し** | Bảng ảnh cần xuất: tên file, nơi đặt, định dạng (jpg/png/svg/webp), @2x, nguồn (resource XD / Figma / .fig) — xuất luôn (danh sách đưa vào báo cáo), xem nội dung từng ảnh | Không ghi đè file đã có (L-FLOW-10) |
+| **④ 実装** | Theo **từng section**: lấy spec section → HTML → SCSS → compile → render → đo (`xdcmp --table`, `textpos`/`xdpos`, `inkcmp`) → sửa → xong mới sang section sau. Mỗi section nộp **bảng đối chiếu** (mục / design / CSS / ○✗). PC trước, rồi SP/responsive trong cùng lượt (không sửa code PC) | Không làm cả trang 1 lần; không tự đánh giá "giống design" |
 | **⑤ 差分確認・提出** | Chạy lại toàn trang (bước 6), `audit`, báo cáo theo bước 8 | |
 
 Giai đoạn ① với Figma: theo "Figma MCP" ở bước 0b (get_metadata → từng section).

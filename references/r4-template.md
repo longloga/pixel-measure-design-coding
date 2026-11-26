@@ -35,7 +35,7 @@ vào `style.scss`; class có sẵn làm đổi hình thức thì không dùng. M
 
 - `regulation.html` là "chuẩn" của part chung. Part cùng vai trò với class có sẵn (box01/02/03, button01/02/03, anchor-box,
   num-list, table01/02, pagination…) → **ghi đè class đó**, không thêm `box04` / `button05`. Ghi đè ảnh hưởng toàn site → nêu phạm vi
-  ảnh hưởng và xin xác nhận 1 lần trước khi sửa.
+  ảnh hưởng và xin xác nhận 1 lần trước khi sửa (đây là 1 trong số ít điểm vẫn dừng hỏi khi chạy một mạch).
 - Chỉ thêm class mới khi thật sự chưa có part tương ứng. Modifier chỉ khi design có biến thể rõ ràng (`num-list.-large`, `h2.-noline`).
 - `cms-ullist` (list chuẩn của editor CMS) và `dot-list` luôn cùng style.
 - Class dùng ở nhiều nơi (`center-text`, `btn-list`, `button01`, `h2.top`…) → **không sửa class gốc**; chỉ 1 chỗ khác design thì
@@ -85,7 +85,7 @@ vào `style.scss`; class có sẵn làm đổi hình thức thì không dùng. M
 
 - Breakpoint đọc từ `global/setting/_settings.scss` (`$screen-tb`, `$screen-sp`, `$screen-xs`) — không tự đặt 1200/768/480
   nếu project khác.
-- Làm PC trước. SP chỉ bắt đầu khi người dùng xác nhận PC xong. Khi làm SP: **không sửa dòng nào của PC**, chỉ viết trong
+- Làm PC trước, xong PC mới làm SP (cùng lượt khi chạy một mạch; người dùng yêu cầu duyệt PC trước thì chờ). Khi làm SP: **không sửa dòng nào của PC**, chỉ viết trong
   `@media only screen and (max-width: $screen-tb) {}` (và `$screen-sp/$screen-xs` khi cần); chú ý specificity (L-RESP-02).
 - Không có design SP: responsive tự nhiên từ PC, chủ yếu 1 breakpoint `$screen-tb`; không tràn ngang; chữ không vỡ; vùng chạm đủ.
 - XS chỉ thêm style khi: chữ 2 dòng → 3 dòng, chữ nút bị gãy, card chật, hàng ngang vỡ, icon/ảnh quá nhỏ. Không thu chữ cực nhỏ
@@ -96,7 +96,8 @@ vào `style.scss`; class có sẵn làm đổi hình thức thì không dùng. M
 
 - Có file nguồn: xuất từ XD/Figma (ẩn layer chữ đè trước khi xuất — L-IMG-05). Figma MCP tải lỗi → xin file `.fig`, dùng
   `figassets.py` lấy từ `images/`. XD: ảnh nằm ở `resources/<uid>` trong file .xd (uid ở `pattern.meta.ux.uid`).
-- **Trước khi xuất ảnh mới: liệt kê danh sách (tên file, nơi đặt, định dạng, kích thước @2x) và chờ duyệt.**
+- **Ảnh mới: lập danh sách (tên file, nơi đặt, định dạng, kích thước @2x)** — chạy một mạch thì xuất luôn và đưa danh sách vào báo
+  cáo; người dùng yêu cầu duyệt trước thì chờ. Không bao giờ ghi đè file đã có.
 - Xuất @2x kích thước hiển thị. Icon: PNG cắt sát hình (không viền trong suốt thừa), kiểm tra sau khi xuất. Icon font (Font
   Awesome…) giữ là icon font, không xuất ảnh.
 - Dùng lại ảnh đã có (logo header/footer, icon chung), không xuất lại.

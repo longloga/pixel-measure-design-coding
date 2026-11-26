@@ -60,7 +60,7 @@ Claude は結果を数値の表（セクションごとのズレ、audit のエ�
 
 | ファイル | 役割 |
 |---|---|
-| `SKILL.md` | Claude が従う手順（8 ステップ・5 フェーズ：解析 → 不明点 → 画像書き出し → section 単位の実装＋対照表 → 差分報告、各フェーズ後に停止） |
+| `SKILL.md` | Claude が従う手順（8 ステップ・5 フェーズ：解析 → 不明点 → 画像書き出し → section 単位の実装＋対照表 → 差分報告。既定は止まらず一気に実行し、共通パーツの上書き等の戻しにくい操作の前だけ確認） |
 | `references/r4-template.md` | RITA WORKS r4-template の実装ルール（CSS の書き場所、共通パーツの上書き方針、命名、余白、画像、フォント設定、コメント、アニメーション、報告形式） |
 | `references/measurement-rules.md` | ピクセルから font-size / line-height / 余白を算出する計算式 |
 | `references/lessons.md` | **実案件のミスから作ったルール集**（ID `L-xxx-nn`、随時追加） |

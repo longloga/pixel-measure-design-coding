@@ -61,7 +61,7 @@ Claude sẽ báo kết quả bằng bảng số (độ lệch từng section, s�
 
 | File | Vai trò |
 |---|---|
-| `SKILL.md` | Quy trình Claude làm theo (8 bước, 5 giai đoạn: 解析 → 不明点 → 画像書き出し → code từng section + bảng đối chiếu → báo cáo; dừng sau mỗi giai đoạn) |
+| `SKILL.md` | Quy trình Claude làm theo (8 bước, 5 giai đoạn: 解析 → 不明点 → 画像書き出し → code từng section + bảng đối chiếu → báo cáo; mặc định chạy một mạch, chỉ dừng hỏi trước việc khó đảo ngược như ghi đè component chung) |
 | `references/r4-template.md` | Quy ước RITA WORKS r4-template (nơi viết CSS, ghi đè component chung, đặt tên, khoảng cách, ảnh, font, comment, animation, định dạng báo cáo) |
 | `references/measurement-rules.md` | Công thức suy font-size / line-height / khoảng cách từ pixel |
 | `references/lessons.md` | **Bộ quy tắc rút từ lỗi thực tế**, có ID `L-xxx-nn`, bổ sung dần |

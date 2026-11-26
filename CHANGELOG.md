@@ -19,6 +19,28 @@ option / quy trình, PATCH khi sửa lỗi hoặc chỉnh chữ.
 
 ---
 
+## [1.11.0] — 2026-11-26 — Mặc định chạy một mạch 5 giai đoạn
+
+### Thay đổi
+- `SKILL.md`: 5 giai đoạn mặc định **không dừng chờ**; câu hỏi ở ② chuyển thành mục "tự quyết / cần xác nhận" của báo cáo; chỉ
+  dừng hỏi trước việc khó đảo ngược / ảnh hưởng ngoài trang (ghi đè component chung, header/footer/layout chung, ghi đè/xoá file
+  người dùng, push/deploy). Ảnh mới xuất luôn (danh sách trong báo cáo); SP làm cùng lượt sau PC. Người dùng muốn duyệt từng giai
+  đoạn thì làm theo yêu cầu đó.
+- `references/r4-template.md`: §3 (ghi đè component chung vẫn hỏi), §7 (SP cùng lượt), §8 (ảnh xuất luôn) theo chế độ mới.
+- README (JA/VI): mô tả chế độ mặc định.
+
+### Lý do
+- Người dùng: dừng sau mỗi giai đoạn làm trang lớn / nhiều trang mất nhiều thời gian; muốn mặc định "làm luôn đến hết".
+
+### So sánh trước / sau
+| Hạng mục | Trước | Sau |
+|---|---|---|
+| Số lần dừng chờ người dùng mỗi trang | 4 (sau ①②③④) + mỗi section | 0, trừ trước thao tác khó đảo ngược |
+| Thời gian / số lần sửa | chưa đo | chưa đo (theo dõi bằng metrics các run sau) |
+
+### Tương thích
+- Không đổi script/CLI. Muốn hành vi cũ: nói "dừng sau mỗi giai đoạn" trong yêu cầu.
+
 ## [1.10.0] — 2026-11-26 — Đọc thẳng XD/Figma đầy đủ hơn, quy trình 5 giai đoạn, profile r4-template, font & compile
 
 ### Thay đổi
